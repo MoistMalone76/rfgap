@@ -19,9 +19,9 @@
 
 ## Still open, ranked by value
 
-1. **Enable Dependabot and CodeQL once pushed.** Continuous dependency and
-   static analysis on GitHub is stronger than any local one-off scan.
-   `[security]` (S) evidence: no `.github/dependabot.yml`, no CodeQL workflow.
+1. **Enable CodeQL default setup once pushed.** Static analysis on GitHub is
+   stronger than any local one-off scan; Dependabot is already configured.
+   `[security]` (S) evidence: no CodeQL setup yet (Settings > Code security).
 2. **Pattern or shape encoding for the coverage bands.** Amber/yellow/green
    are hard to separate with deuteranopia; gaps already have an outline, the
    polar plot has none. `[ux/ax]` (M) evidence: `marginExpression`,
