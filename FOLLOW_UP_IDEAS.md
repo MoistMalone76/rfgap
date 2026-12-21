@@ -16,21 +16,19 @@
   aria-modal, Tab wraps, focus restored on close).
 - `pip-audit` and `bandit` installed and run: no vulnerable requirements; one
   reviewed B310 (`urlopen` on hard-coded https Overpass endpoints) annotated.
+- Dependabot configured; CodeQL default setup enabled (code scanning active).
 
 ## Still open, ranked by value
 
-1. **Enable CodeQL default setup once pushed.** Static analysis on GitHub is
-   stronger than any local one-off scan; Dependabot is already configured.
-   `[security]` (S) evidence: no CodeQL setup yet (Settings > Code security).
-2. **Pattern or shape encoding for the coverage bands.** Amber/yellow/green
+1. **Pattern or shape encoding for the coverage bands.** Amber/yellow/green
    are hard to separate with deuteranopia; gaps already have an outline, the
    polar plot has none. `[ux/ax]` (M) evidence: `marginExpression`,
    `drawPolar` in `web/app.js`.
-3. **Optional token auth before any non-localhost hosting.** The API has no
+2. **Optional token auth before any non-localhost hosting.** The API has no
    authentication and serves DEM/data files. `[security]` (M)
-4. **Excel/PDF export of the coverage report.** HTML only today (PLAN 6.2
+3. **Excel/PDF export of the coverage report.** HTML only today (PLAN 6.2
    left the workbook format open). `[reporting]` (M)
-5. **Full P.533 skywave engine.** Replace the documented prior with the real
+4. **Full P.533 skywave engine.** Replace the documented prior with the real
    field-strength method. `[hf]` (L)
 
 The highest value for the least effort is likely 1 and 2.
