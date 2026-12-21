@@ -45,6 +45,15 @@ CSV/PNG export.
 
 The 2-30 MHz skywave sweep with the MUF line, FOT and the best frequency.
 
+### HF skywave path
+
+![HF skywave](screenshots/06-hf-skywave.png)
+
+An HF profile at 300 km with the skywave path: one hop at 63.4 deg take-off,
+virtual height 300 km, MUF 14.53 MHz. The budget shows the skywave excess loss
+and marks terrain diffraction as excluded from the total (the ray leaves the
+terrain behind).
+
 ### Not-assessed cells
 
 ![Not assessed](screenshots/05-not-assessed.png)

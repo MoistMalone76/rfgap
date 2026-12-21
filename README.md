@@ -86,9 +86,10 @@ The same engine is available from the command line and the HTTP API - see
 
 ## Screenshots
 
-| Path profile | Not-assessed cells | HF frequency plan |
-|---|---|---|
-| ![Profile](docs/screenshots/03-path-profile.png) | ![Not assessed](docs/screenshots/05-not-assessed.png) | ![HF plan](docs/screenshots/04-hf-plan.png) |
+| | |
+|---|---|
+| **Path profile**<br>![Profile](docs/screenshots/03-path-profile.png) | **Not-assessed cells**<br>![Not assessed](docs/screenshots/05-not-assessed.png) |
+| **HF frequency plan**<br>![HF plan](docs/screenshots/04-hf-plan.png) | **HF skywave path**<br>![HF skywave](docs/screenshots/06-hf-skywave.png) |
 
 ## Project layout
 
