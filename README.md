@@ -14,6 +14,8 @@ frequency.
 
 ![Coverage run](docs/screenshots/02-coverage.png)
 
+[Watch the 13 s demo](docs/demo/rfgap-demo.mp4) · [All screenshots](docs/SCREENSHOTS.md)
+
 It is a **planning-grade** tool: every model is an ITU-R recommendation or a
 clearly labelled prior, and the results are not survey truth.
 
@@ -136,6 +138,7 @@ Details and known limits: [docs/VALIDATION.md](docs/VALIDATION.md).
 | [docs/RELEASE_NOTES_v0.1.0.md](docs/RELEASE_NOTES_v0.1.0.md) | release page |
 | [docs/PROJECT_BOARD.md](docs/PROJECT_BOARD.md) | roadmap board and cards |
 | [docs/GITHUB_SETUP.md](docs/GITHUB_SETUP.md) | publishing runbook |
+| [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md) | screenshots and the demo video |
 | [PLAN.md](PLAN.md) | development plan and work log |
 | [CHANGELOG.md](CHANGELOG.md) | changes per version |
 

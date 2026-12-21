@@ -101,6 +101,9 @@ real terrain return 503/404. Most tests use synthetic terrain and still pass.
 | NTIA measurement archives | `data/ntia/phase_1.zip`, `low_ant.zip` | `tools/ntia_validate.py`; download from https://its.ntia.gov/data/legacy-radio-propagation-data |
 | CCIR/URSI foF2 coefficient files | any directory, passed to the loaders | development of `rfgap/ionosphere.py` only (from the voacapl package) |
 
+For recording the demo video: `python -m pip install imageio imageio-ffmpeg`,
+then `python tools\record_demo.py` with the server running.
+
 Nothing under `data/` is committed to the repository (see `.gitignore`).
 
 ## 4. Run the app
