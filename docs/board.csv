@@ -1,0 +1,13 @@
+Title,Status,Labels,Milestone
+CI workflow running the suite on push,Ready,infra,v0.1.0
+Confirm the license and copyright holder,Ready,meta,v0.1.0
+Publish v0.1.0 release page,Ready,meta,v0.1.0
+Full P.533 skywave engine (port mufesgan.for),Backlog,"hf,research",v0.2.0
+Compare diffraction against the published P.526 worked examples,Backlog,"engine,research",v0.2.0
+Rounded-obstacle diffraction (P.526 4.2),Backlog,"engine,research",v0.2.0
+P.833 canopy-scattering (RET) model,Backlog,"engine,research",,
+P.2108 3.3 Earth-space / aeronautical clutter,Backlog,"engine,research",,
+Report export to Excel/PDF,Backlog,reporting,,
+Antenna near-field and mutual coupling,Backlog,"antenna,research",,
+Refresh screenshots when the basemap CDN is reachable,Backlog,docs,,
+Optional authentication for non-localhost use,Backlog,"api,security",,

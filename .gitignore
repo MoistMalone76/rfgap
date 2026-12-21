@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated and third-party data: DEM tiles, OSM building rasters,
+# NTIA archives, saved grids and reports.  See docs/INSTALL.md.
+data/
+
+# Local run artifacts
+*.log

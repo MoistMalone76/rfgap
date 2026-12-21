@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>rfgap - RF Coverage and Terrain Gap Lab</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css" />
+<link rel="stylesheet" href="style.css?v=20261219k" />
+</head>
+<body>
+<div id="map" aria-label="Coverage map"></div>
+
+<header id="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <div>
+      <div class="brand-title">RF Coverage &amp; Terrain Gap Lab</div>
+      <div class="brand-sub">Malaysia · Copernicus GLO-30 · HF / VHF / UHF</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="run" class="primary top">Run coverage</button>
+    <button id="runprofile" class="ghost">Run profile</button>
+    <button id="cancel" class="ghost" hidden>Cancel</button>
+    <button id="panelToggle" class="ghost">Hide panel</button>
+    <button class="ghost" data-view="plan">Plan</button>
+    <button class="ghost" data-view="oblique">Oblique</button>
+    <button class="ghost" data-view="three">3D</button>
+    <div id="progress" class="progress" hidden role="progressbar"
+         aria-label="Coverage progress" aria-valuemin="0" aria-valuemax="100"
+         aria-valuenow="0"><div id="progressBar"></div></div>
+    <span id="status" class="status" role="status" aria-live="polite">click the map to place the antenna base</span>
+  </div>
+</header>
+
+<aside id="panel">
+  <section class="block">
+    <div class="block-head">
+      <h2><button type="button" class="block-title" aria-expanded="true">Antenna base</button></h2>
+      <span id="baseCoords" class="mono">—</span>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="lat">Latitude</label><input id="lat" type="number" step="0.001" value="3.139" /><span class="unit">deg</span></div>
+      <div class="field"><label for="lon">Longitude</label><input id="lon" type="number" step="0.001" value="101.687" /><span class="unit">deg</span></div>
+      <div class="field"><label for="txh">Antenna height (AGL)</label><input id="txh" type="number" step="1" min="0" max="1000" value="15" /><span class="unit">m</span></div>
+      <div class="field"><label for="txg">TX gain</label><input id="txg" type="number" step="0.5" value="2" /><span class="unit">dBi</span></div>
+      <div class="field"><label for="rxg">RX gain</label><input id="rxg" type="number" step="0.5" value="2" /><span class="unit">dBi</span></div>
+      <div class="field"><label for="panelaz">Panel azimuth</label><input id="panelaz" type="number" step="5" value="90" /><span class="unit">deg</span></div>
+    </div>
+    <p class="caption">Antenna height is above ground level (AGL), not the terrain elevation shown in the base coordinates.</p>
+    <div class="field-row">
+      <label for="antenna">Antenna</label>
+      <select id="antenna">
+        <option value="omni">Omnidirectional</option>
+        <option value="monopole">Vertical monopole</option>
+        <option value="panel">Directional panel</option>
+      </select>
+    </div>
+    <div class="modes">
+      <label class="switch"><input type="radio" name="clickmode" value="base" checked /><span>click sets base</span></label>
+      <label class="switch"><input type="radio" name="clickmode" value="target" /><span>click sets target</span></label>
+      <label class="switch"><input type="radio" name="clickmode" value="inspect" /><span>click inspects cells</span></label>
+    </div>
+    <button id="undoMap" class="ghost undo" hidden>Undo map change</button>
+  </section>
+
+  <section class="block">
+    <div class="block-head"><h2><button type="button" class="block-title" aria-expanded="true">Scenario</button></h2><span class="mono">JSON</span></div>
+    <div class="row">
+      <button id="scenarioExport" class="ghost">Export scenario</button>
+      <button id="scenarioImport" class="ghost">Upload scenario</button>
+    </div>
+    <input id="scenarioFile" type="file" accept="application/json,.json" hidden />
+  </section>
+
+  <section class="block">
+    <div class="block-head"><h2><button type="button" class="block-title" aria-expanded="true">Link</button></h2></div>
+    <div class="field-row">
+      <label for="band">Band</label>
+      <select id="band"></select>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="freq">Frequency</label><input id="freq" type="number" step="0.1" value="127" /><span class="unit">MHz</span></div>
+      <div class="field"><label for="power">Power</label><input id="power" type="number" step="1" value="25" /><span class="unit">W</span></div>
+      <div class="field"><label for="clutter">Clutter (blank = off)</label><input id="clutter" type="number" step="1" placeholder="off" /><span class="unit">%</span></div>
+      <div class="field"><label for="threshold">Gap threshold</label><input id="threshold" type="number" step="1" value="0" /><span class="unit">dB</span></div>
+    </div>
+    <label class="switch"><input id="buildings" type="checkbox" checked /><span>buildings: engine heights + 3-D map</span></label>
+    <label class="switch"><input id="groundwave" type="checkbox" /><span>HF ground wave (P.368)</span></label>
+    <label class="switch"><input id="skywave" type="checkbox" /><span>HF skywave (multi-hop prior)</span></label>
+    <div class="grid3">
+      <div class="field"><label for="skyhour">UTC hour</label><input id="skyhour" type="number" step="0.5" min="0" max="23.5" value="12" /><span class="unit">h</span></div>
+      <div class="field"><label for="skymonth">Month</label><input id="skymonth" type="number" step="1" min="1" max="12" value="6" /><span class="unit">1-12</span></div>
+      <div class="field"><label for="skyssn">Sunspots</label><input id="skyssn" type="number" step="10" min="0" max="400" value="100" /><span class="unit">R</span></div>
+    </div>
+    <div class="field-row">
+      <button id="hfplan" class="ghost">Recommend HF frequency</button>
+    </div>
+    <p id="hfplanResult" class="caption"></p>
+    <div id="hfplanChart"></div>
+  </section>
+
+  <section class="block">
+    <div class="block-head">
+      <h2><button type="button" class="block-title" aria-expanded="true">Target</button></h2>
+      <span id="targetTag" class="mono">—</span>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="tbearing">Bearing</label><input id="tbearing" type="number" step="1" value="45" /><span class="unit">deg</span></div>
+      <div class="field"><label for="trange">Range</label><input id="trange" type="number" step="0.5" value="4" /><span class="unit">km</span></div>
+      <div class="field"><label for="th">Height (m)</label><input id="th" type="number" step="1" min="0" max="10000" value="2" /><span class="unit">m</span></div>
+      <div class="field"><label for="thft">Height (ft)</label><input id="thft" type="number" step="1" min="0" max="32808" value="6.6" /><span class="unit">ft</span></div>
+    </div>
+    <p id="thHint" class="caption"></p>
+    <input id="tlat" type="hidden" />
+    <input id="tlon" type="hidden" />
+  </section>
+
+  <section class="block">
+    <div class="block-head"><h2><button type="button" class="block-title" aria-expanded="true">Coverage grid</button></h2><span id="gridTag" class="tag">idle</span></div>
+    <div class="grid3">
+      <div class="field"><label for="maxrange">Max range</label><input id="maxrange" type="number" step="1" value="15" /><span class="unit">km</span></div>
+      <div class="field"><label for="azstep">Az step</label><input id="azstep" type="number" step="1" value="5" /><span class="unit">deg</span></div>
+      <div class="field"><label for="rstep">Range step</label><input id="rstep" type="number" step="0.5" value="1" /><span class="unit">km</span></div>
+    </div>
+    <p id="gridHint" class="caption"></p>
+    <p id="rangeHint" class="caption"></p>
+    <div class="field-row">
+      <label for="alts">Altitudes</label>
+      <input id="alts" value="2,300,3000,10000" />
+    </div>
+    <div class="field-row">
+      <label for="layer">Altitude layer</label>
+      <div class="layer-controls">
+        <select id="layer"></select>
+        <button id="layerPlay" class="ghost" disabled>Play</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="resultBlock">
+    <div class="block-head">
+      <h2><button type="button" class="block-title" aria-expanded="true">Coverage result</button></h2>
+      <div class="result-actions">
+        <button id="downloadMargin" class="link" disabled>margin CSV</button>
+        <button id="download" class="link" disabled>gap GeoJSON</button>
+      </div>
+    </div>
+    <div id="summary" class="empty">Run a coverage to see the gap summary.</div>
+    <canvas id="polar" width="560" height="560" role="img" aria-label="Polar coverage for the selected altitude layer"></canvas>
+    <div class="polar-legend">
+      <span><i class="sw sw-gap"></i>gap</span>
+      <span><i class="sw sw-marginal"></i>marginal</span>
+      <span><i class="sw sw-solid"></i>solid</span>
+      <span><i class="sw sw-na"></i>not assessed</span>
+    </div>
+    <p id="reachNote" class="caption"></p>
+    <div id="sectors"></div>
+  </section>
+</aside>
+
+<div id="profileModal" class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle" hidden>
+  <div class="profile-modal-card" tabindex="-1">
+    <div class="profile-modal-head">
+      <h2 id="profileTitle">Path profile</h2>
+      <div class="profile-modal-actions">
+        <button id="profileCsv" class="ghost">CSV</button>
+        <button id="profilePng" class="ghost">PNG</button>
+        <button id="profileClose" class="ghost">Close</button>
+      </div>
+    </div>
+    <canvas id="profile" width="1200" height="320"></canvas>
+    <p id="edgeList" class="caption"></p>
+    <div id="budget"></div>
+  </div>
+</div>
+
+<div id="legend">
+  <details open>
+    <summary>Legend</summary>
+    <div><span class="swatch fill-amber"></span> gap: margin below the threshold</div>
+    <div><span class="swatch fill-yellow"></span> marginal: threshold to +10 dB</div>
+    <div><span class="swatch fill-green"></span> solid: +10 dB or more</div>
+    <div><span class="swatch na-swatch"></span> not assessed (no DEM)</div>
+    <div><span class="swatch line-cyan"></span> reach outline at the selected height</div>
+    <div><span class="swatch line-violet"></span> HF ray landing (take-off angle, distance)</div>
+    <div><span class="swatch ring"></span> range rings</div>
+    <div><span class="swatch dot-cyan"></span> antenna base</div>
+    <div><span class="swatch dot-red"></span> target</div>
+    <div><span class="swatch line-red"></span> path profile</div>
+    <div class="muted" id="mapNote">basemap: checking…</div>
+    <div class="muted">Terrain: Copernicus GLO-30 via the engine. 3-D relief uses the local DEM offline, AWS/Mapzen tiles when online.</div>
+    <div class="muted">Coverage cells are coloured by link margin for the selected altitude layer; the orange outline is the gap below the threshold.</div>
+    <div class="muted">Ctrl+Enter: coverage &middot; Ctrl+Shift+Enter: profile &middot; Esc: close the profile</div>
+  </details>
+</div>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="app.js?v=20261219k"></script>
+</body>
+</html>

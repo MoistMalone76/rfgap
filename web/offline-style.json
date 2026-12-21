@@ -1,0 +1,17 @@
+{
+  "version": 8,
+  "name": "Offline grid",
+  "metadata": {
+    "rfgap:offline": true
+  },
+  "sources": {},
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#070d19"
+      }
+    }
+  ]
+}
