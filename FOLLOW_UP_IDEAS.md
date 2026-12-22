@@ -26,6 +26,9 @@
 - Colour-independent band encoding (patterns in the map and polar plot).
 - `tools/record_demo.py` made portable (font fallback, `tempfile`).
 - `docs/GITHUB_SETUP.md` updated to reflect the live repository.
+- Live tests badge (Actions workflow status) replaces the static count;
+  Python minimum raised to 3.12 after scipy's floor exposed the stale CI
+  matrix.
 
 ## Still open, ranked by value
 
@@ -33,11 +36,8 @@
    authentication and serves DEM/data files. `[security]` (M)
 2. **Excel/PDF export of the coverage report.** HTML only today. `[reporting]`
    (M)
-3. **Drop or automate the static tests badge.** A shields.io number in the
-   README goes stale silently; either remove it or update it from CI.
-   `[meta]` (S)
-4. **Full P.533 skywave engine.** Replace the documented prior with the real
+3. **Full P.533 skywave engine.** Replace the documented prior with the real
    field-strength method. `[hf]` (L)
-5. **`CITATION.cff`** if you want the tool citable. `[meta]` (S)
+4. **`CITATION.cff`** if you want the tool citable. `[meta]` (S)
 
-The highest value for the least effort is likely 1, 3 and 5.
+The highest value for the least effort is likely 1 and 4.
