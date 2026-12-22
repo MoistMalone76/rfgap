@@ -99,12 +99,14 @@ try:
     browser.cdp("Emulation.setDeviceMetricsOverride",
                 {"width": W, "height": H, "deviceScaleFactor": 1,
                  "mobile": False})
-    assert browser.wait_for(
-        "document.getElementById('band').options.length > 0", timeout=45)
+    if not browser.wait_for(
+            "document.getElementById('band').options.length > 0", timeout=45):
+        raise RuntimeError("the UI did not become ready")
     browser.eval("localStorage.clear(); history.replaceState(null, '', '/');"
                  "location.reload(); true")
-    assert browser.wait_for(
-        "document.getElementById('band').options.length > 0", timeout=45)
+    if not browser.wait_for(
+            "document.getElementById('band').options.length > 0", timeout=45):
+        raise RuntimeError("the UI did not reload")
     time.sleep(1.5)
 
     cur = (640, 520)

@@ -109,5 +109,64 @@ class ToolGroundwaveTests(unittest.TestCase):
         self.assertIn("two_edge", out.getvalue())
 
 
+class FetchDemTests(unittest.TestCase):
+    def setUp(self):
+        self.mod = load_tool("fetch_dem")
+
+    def test_tile_name(self):
+        self.assertEqual(self.mod.tile_name(3, 101),
+                         "Copernicus_DSM_COG_10_N03_00_E101_00_DEM")
+        self.assertEqual(self.mod.tile_name(-1, -103),
+                         "Copernicus_DSM_COG_10_S01_00_W103_00_DEM")
+
+    def test_tile_url(self):
+        name = "Copernicus_DSM_COG_10_N03_00_E101_00_DEM"
+        self.assertEqual(
+            self.mod.tile_url(3, 101),
+            f"https://copernicus-dem-30m.s3.amazonaws.com/{name}/{name}.tif")
+
+    def test_tile_range(self):
+        self.assertEqual(self.mod.tile_range(3.139, 101.687, 0.0), [(3, 101)])
+        tiles = self.mod.tile_range(3.139, 101.687, 120.0)
+        self.assertEqual(len(tiles), 9)
+        self.assertIn((2, 100), tiles)
+        self.assertIn((4, 102), tiles)
+
+    def test_radius_validation(self):
+        with self.assertRaises(ValueError):
+            self.mod.tile_range(3.0, 101.0, -1.0)
+
+    def test_plan_skips_existing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            name = self.mod.tile_name(3, 101)
+            (Path(tmp) / f"{name}.tif").touch()
+            existing, missing = self.mod.plan_tiles(
+                Path(tmp), self.mod.tile_range(3.139, 101.687, 0.0))
+        self.assertEqual(len(existing), 1)
+        self.assertEqual(missing, [])
+
+    def test_dry_run_prints_urls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            argv = ["fetch_dem.py", "--lat", "3.139", "--lon", "101.687",
+                    "--radius-km", "0", "--out", tmp, "--dry-run"]
+            out = io.StringIO()
+            with mock.patch.object(sys, "argv", argv), \
+                    contextlib.redirect_stdout(out):
+                rc = self.mod.main()
+        self.assertEqual(rc, 0)
+        self.assertIn("Copernicus_DSM_COG_10_N03_00_E101_00_DEM.tif",
+                      out.getvalue())
+
+    def test_large_area_needs_confirmation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            argv = ["fetch_dem.py", "--radius-km", "300", "--out", tmp]
+            out = io.StringIO()
+            with mock.patch.object(sys, "argv", argv), \
+                    contextlib.redirect_stdout(out):
+                rc = self.mod.main()
+        self.assertEqual(rc, 2)  # refused before any network access
+        self.assertIn("--yes", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

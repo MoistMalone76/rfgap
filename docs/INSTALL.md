@@ -76,7 +76,16 @@ is no downloader in the repo; tiles come from the Copernicus DEM distribution
 - **Copernicus Data Space** https://dataspace.copernicus.eu (free account).
 
 You only need the tiles around the places you analyse - one 1-degree tile per
-region is enough to start.
+region is enough to start. The project can fetch them for you:
+
+```powershell
+python tools\fetch_dem.py --lat 3.139 --lon 101.687 --radius-km 50
+python tools\fetch_dem.py --lat 3.139 --lon 101.687 --radius-km 50 --dry-run
+```
+
+It downloads from the public AWS bucket (no login or key), skips tiles already
+on disk and writes into the same directory the engine reads
+(`RFGAP_DEM_DIR` first). Each tile is about 44 MB; large areas need `--yes`.
 
 The directory is resolved in this order:
 

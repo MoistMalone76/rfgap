@@ -4,7 +4,7 @@
 
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
-![tests](https://img.shields.io/badge/tests-366-brightgreen)
+![tests](https://img.shields.io/badge/tests-373-brightgreen)
 
 rfgap answers one question for a radio link: *from this antenna, where can I
 hear and be heard - and where is the gap?* It propagates over real terrain
@@ -112,7 +112,8 @@ rfgap/
     api/server.py        FastAPI service
   web/                   index.html, app.js, style.css, MapLibre vendor
   tools/                 CLI: profile, gap grid, buildings, NTIA validation
-  tests/                 366 unit and browser tests
+                         (fetch_dem downloads terrain tiles)
+  tests/                 373 unit and browser tests
   docs/                  install, usage, architecture, validation, release
 ```
 

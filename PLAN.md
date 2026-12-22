@@ -6,7 +6,7 @@ documentation lives in `docs/`.
 
 Status: working prototype across all phases, with the remaining HF skywave
 and validation items listed below.
-Progress (2026-12-21): 366 tests, all OK. HF skywave has ground-wave and
+Progress (2026-12-22): 373 tests, all OK. HF skywave has ground-wave and
 skywave toggles plus UTC hour, month and sunspot inputs in the API and
 UI; skywave foF2, hop loss, absorption and MUF follow time, month and
 sunspot number.
