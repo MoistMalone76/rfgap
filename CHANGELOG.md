@@ -6,7 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- Demo video, screenshot gallery and the recorder tool.
+- HF skywave screenshot in the gallery.
+- `tools/fetch_dem.py`: downloads Copernicus DEM tiles for a location and
+  radius from the public AWS bucket (cache-aware, dry-run).
+
+### Changed
+
+- Dependency floors raised: fastapi >= 0.168.3, uvicorn >= 0.58.0,
+  pydantic >= 2.14.4, scipy >= 1.18.1, rasterio >= 1.5.2.
+- GitHub Actions: actions/checkout v7, actions/setup-python v7.
 
 ## [0.1.0] - 2026-12-21
 
