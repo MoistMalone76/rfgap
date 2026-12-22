@@ -5,7 +5,7 @@ on Windows, Linux and macOS; it was developed on Windows.
 
 ## For non-developers (Windows): the short version
 
-1. **Install Python** from https://www.python.org/downloads/ (3.10 or newer).
+1. **Install Python** from https://www.python.org/downloads/ (3.12 or newer).
    In the installer, tick **"Add python.exe to PATH"** before clicking Install.
 2. **Download the project**: on the GitHub page press **Code** then
    **Download ZIP**, and unzip it somewhere simple, e.g. `C:\rfgap`.
@@ -32,7 +32,7 @@ coverage runs additionally need terrain data - see section 2 below.
 
 | Component | Version | Needed for |
 |---|---|---|
-| Python | 3.10+ | everything |
+| Python | 3.12+ | everything |
 | numpy | >= 1.24 | engine |
 | scipy | >= 1.10 | HF ground wave |
 | rasterio | >= 1.3 | reading Copernicus DEM tiles |

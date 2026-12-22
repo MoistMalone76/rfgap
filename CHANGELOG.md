@@ -17,6 +17,7 @@ All notable changes to this project are documented here. The format follows
 
 - Dependency floors raised: fastapi >= 0.168.3, uvicorn >= 0.58.0,
   pydantic >= 2.14.4, scipy >= 1.18.1, rasterio >= 1.5.2.
+- Minimum Python is now 3.12 (scipy 1.18 requires it; 3.10 is end-of-life).
 - GitHub Actions: actions/checkout v7, actions/setup-python v7.
 
 ## [0.1.0] - 2026-12-21

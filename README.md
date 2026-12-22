@@ -2,9 +2,9 @@
 
 **RF coverage and terrain gap analysis for HF, VHF and UHF links - with a 3-D map UI.**
 
-![python](https://img.shields.io/badge/python-3.10%2B-blue)
+![python](https://img.shields.io/badge/python-3.12%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
-![tests](https://img.shields.io/badge/tests-373-brightgreen)
+![tests](https://github.com/MoistMalone76/rfgap/actions/workflows/tests.yml/badge.svg)
 
 rfgap answers one question for a radio link: *from this antenna, where can I
 hear and be heard - and where is the gap?* It propagates over real terrain

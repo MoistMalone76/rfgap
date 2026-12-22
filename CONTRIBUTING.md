@@ -42,7 +42,7 @@ them skip with a message. See [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Style
 
-- Python 3.10+, 4-space indent, `from __future__ import annotations`,
+- Python 3.12+, 4-space indent, `from __future__ import annotations`,
   type hints on public functions, docstrings that say what a number means.
 - Prefer clear names and early validation (`ValueError` with the field and
   value) over defensive fallbacks.
