@@ -479,6 +479,7 @@ function addSources() {
 }
 
 function addLayers() {
+  addBandImages();
   if (!map.getLayer("rings-line")) {
     map.addLayer({
       id: "rings-line", type: "line", source: "rings",
@@ -581,6 +582,32 @@ function marginExpression(threshold) {
     "rgba(70,196,107,0.16)"];
 }
 
+/* The same bands as marginExpression, as pattern image ids for the map. */
+function bandExpression(threshold) {
+  return ["case",
+    ["==", ["get", "assessed"], false], "band-na",
+    ["<", ["get", "margin"], threshold], "band-gap",
+    ["<", ["get", "margin"], threshold + 10], "band-marginal",
+    "band-solid"];
+}
+
+/* Band pattern tiles for the map, colour baked in so they read the same
+ * whether fill-pattern replaces or overlays fill-color. */
+const BAND_TILES = {
+  "band-gap": ["gap", "rgba(245,166,35,0.4)"],
+  "band-marginal": ["marginal", "rgba(255,209,102,0.3)"],
+  "band-solid": ["solid", "rgba(70,196,107,0.16)"],
+  "band-na": ["na", "rgba(143,163,191,0.10)"],
+};
+
+function addBandImages() {
+  for (const [id, [kind, background]] of Object.entries(BAND_TILES)) {
+    if (map.hasImage(id)) continue;
+    const tile = bandTile(kind, 16, background);
+    map.addImage(id, tile.getContext("2d").getImageData(0, 0, 16, 16));
+  }
+}
+
 function cellFromPoint(point) {
   if (!map || !map.getLayer("coverage-fill")) return null;
   if (map.getLayoutProperty("coverage-fill", "visibility") === "none") return null;
@@ -671,6 +698,8 @@ function applyLayerFilter() {
     if (map.getLayer("coverage-fill")) {
       map.setPaintProperty("coverage-fill", "fill-color",
                            marginExpression(d.gap_threshold_db));
+      map.setPaintProperty("coverage-fill", "fill-pattern",
+                           bandExpression(d.gap_threshold_db));
     }
     drawReach(d, state.layer);
   }
@@ -1416,18 +1445,42 @@ function renderSectors() {
     </table>`;
 }
 
-/* Diagonal hatch for cells the engine could not assess (no DEM terrain). */
-function hatchPattern(ctx) {
+/* Texture per coverage band so the map and polar plot do not rely on colour
+ * alone (deuteranopia): hatch = gap, dots = marginal, cross hatch = not
+ * assessed, plain = solid. */
+function bandTile(kind, size = 8, background = null) {
   const c = document.createElement("canvas");
-  c.width = c.height = 8;
+  c.width = c.height = size;
   const g = c.getContext("2d");
-  g.strokeStyle = "rgba(143,163,191,.45)";
-  g.lineWidth = 1;
-  g.beginPath();
-  g.moveTo(0, 8);
-  g.lineTo(8, 0);
-  g.stroke();
-  return ctx.createPattern(c, "repeat");
+  if (background) {
+    g.fillStyle = background;
+    g.fillRect(0, 0, size, size);
+  }
+  if (kind === "gap") {
+    g.strokeStyle = "rgba(60,40,0,.6)";
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(0, size);
+    g.lineTo(size, 0);
+    g.stroke();
+  } else if (kind === "marginal") {
+    g.fillStyle = "rgba(90,70,0,.55)";
+    g.beginPath();
+    g.arc(size / 2, size / 2, Math.max(1.2, size / 6), 0, Math.PI * 2);
+    g.fill();
+  } else if (kind === "na") {
+    g.strokeStyle = "rgba(143,163,191,.45)";
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(0, size);
+    g.lineTo(size, 0);
+    g.stroke();
+  }
+  return c;
+}
+
+function bandPattern(ctx, kind) {
+  return ctx.createPattern(bandTile(kind), "repeat");
 }
 
 /* Polar sketch of the selected layer: one filled cell per azimuth/range,
@@ -1467,7 +1520,11 @@ function drawPolar(d = state.coverage, layerIndex = state.layer) {
     ctx.fillText(label, cx + Math.cos(a) * (R + 10) - 5,
                  cy + Math.sin(a) * (R + 10) + 6);
   }
-  const naPattern = hatchPattern(ctx);
+  const patterns = {
+    na: bandPattern(ctx, "na"),
+    gap: bandPattern(ctx, "gap"),
+    marginal: bandPattern(ctx, "marginal"),
+  };
   for (let i = 0; i < nAz; i++) {
     const a0 = ((d.azimuths_deg[i] - daz / 2 - 90) * Math.PI) / 180;
     const a1 = ((d.azimuths_deg[i] + daz / 2 - 90) * Math.PI) / 180;
@@ -1480,11 +1537,16 @@ function drawPolar(d = state.coverage, layerIndex = state.layer) {
       ctx.arc(cx, cy, r1, a0, a1);
       ctx.arc(cx, cy, r0, a1, a0, true);
       ctx.closePath();
-      ctx.fillStyle = !assessed ? naPattern
+      ctx.fillStyle = !assessed ? patterns.na
         : m < th ? "rgba(245,166,35,.85)"
         : m < th + 10 ? "rgba(255,209,102,.75)"
         : "rgba(70,196,107,.55)";
       ctx.fill();
+      // second pass: the band texture on top of the colour
+      if (assessed && m < th + 10) {
+        ctx.fillStyle = m < th ? patterns.gap : patterns.marginal;
+        ctx.fill();
+      }
     }
   }
   ctx.fillStyle = "#e2e8f0";

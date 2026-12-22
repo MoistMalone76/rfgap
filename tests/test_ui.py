@@ -875,6 +875,10 @@ class UiTests(unittest.TestCase):
           const done = $("status").textContent;
           const progressHidden = $("progress").hidden;
           const covered = painted();
+          const patternImages = ["band-gap", "band-marginal", "band-solid", "band-na"]
+            .every(id => map.hasImage(id));
+          const patternExpr = Array.isArray(
+            map.getPaintProperty("coverage-fill", "fill-pattern"));
           const t1 = Date.now();
           while (Date.now() - t1 < 4000 && map.isMoving()) {
             await new Promise(r => setTimeout(r, 100));
@@ -896,13 +900,15 @@ class UiTests(unittest.TestCase):
           type("power", 31);
           const stale = $("resultBlock").classList.contains("stale");
           const staleTag = $("gridTag").textContent;
-          return { done, progressHidden, placeholder, covered, zoom, visible,
-                   played, stopped, stale, staleTag };
+          return { done, progressHidden, placeholder, covered, patternImages,
+                   patternExpr, zoom, visible, played, stopped, stale, staleTag };
         })()""")
         self.assertTrue(res["done"].startswith("coverage done"), res["done"])
         self.assertTrue(res["progressHidden"])
         self.assertGreater(res["placeholder"], 0)   # empty-state message
         self.assertGreater(res["covered"], 1000)     # real polar plot
+        self.assertTrue(res["patternImages"])        # band textures registered
+        self.assertTrue(res["patternExpr"])          # map textured, not colour-only
         self.assertGreater(res["zoom"], 11)          # fitted to the extent
         self.assertTrue(res["visible"])              # scrolled into view
         self.assertEqual(res["played"], "1")
