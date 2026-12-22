@@ -1,0 +1,25 @@
+cff-version: 1.2.1
+message: "If you use rfgap in your work, please cite it as below."
+title: rfgap
+abstract: >-
+  RF coverage and terrain gap analysis for HF, VHF and UHF links over real
+  terrain, with a 3-D map UI: link margin, gap extraction and HF frequency
+  planning.
+type: software
+authors:
+  - name: "rfgap contributors"
+    website: "https://github.com/MoistMalone76/rfgap"
+version: 0.1.0
+date-released: 2026-12-21
+license: MIT
+repository-code: "https://github.com/MoistMalone76/rfgap"
+url: "https://github.com/MoistMalone76/rfgap"
+keywords:
+  - radio propagation
+  - RF coverage
+  - terrain analysis
+  - HF
+  - VHF
+  - UHF
+  - ITU-R
+  - link budget

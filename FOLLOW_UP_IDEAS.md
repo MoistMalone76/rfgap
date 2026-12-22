@@ -29,6 +29,7 @@
 - Live tests badge (Actions workflow status) replaces the static count;
   Python minimum raised to 3.12 after scipy's floor exposed the stale CI
   matrix.
+- `CITATION.cff` added.
 
 ## Still open, ranked by value
 
@@ -38,6 +39,5 @@
    (M)
 3. **Full P.533 skywave engine.** Replace the documented prior with the real
    field-strength method. `[hf]` (L)
-4. **`CITATION.cff`** if you want the tool citable. `[meta]` (S)
 
-The highest value for the least effort is likely 1 and 4.
+The highest value for the least effort is likely 1.

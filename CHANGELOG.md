@@ -12,6 +12,7 @@ All notable changes to this project are documented here. The format follows
 - HF skywave screenshot in the gallery.
 - `tools/fetch_dem.py`: downloads Copernicus DEM tiles for a location and
   radius from the public AWS bucket (cache-aware, dry-run).
+- `CITATION.cff`: how to cite the tool.
 
 ### Changed
 
