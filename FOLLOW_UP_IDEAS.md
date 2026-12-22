@@ -23,28 +23,21 @@
 - Dependabot triage: all 7 PRs merged or applied on main, suite green after
   each; board cards moved to Done where finished; `CHANGELOG.md`
   [Unreleased] updated.
+- Colour-independent band encoding (patterns in the map and polar plot).
+- `tools/record_demo.py` made portable (font fallback, `tempfile`).
+- `docs/GITHUB_SETUP.md` updated to reflect the live repository.
 
 ## Still open, ranked by value
 
-1. **Pattern or shape encoding for the coverage bands.** Amber/yellow/green
-   are hard to separate with deuteranopia; gaps already have an outline, the
-   polar plot has none. `[ux/ax]` (M) evidence: `marginExpression`,
-   `drawPolar` in `web/app.js`.
-2. **Make `tools/record_demo.py` portable.** It hard-codes the Windows Segoe
-   UI font path and a user-specific temp directory, so it only runs on this
-   machine. `[bugs]` (S)
-3. **Refresh `docs/GITHUB_SETUP.md`.** It still says the repository has no
-   commit and was never pushed; the runbook should reflect that it is live.
-   `[docs]` (S)
-4. **Optional token auth before any non-localhost hosting.** The API has no
+1. **Optional token auth before any non-localhost hosting.** The API has no
    authentication and serves DEM/data files. `[security]` (M)
-5. **Excel/PDF export of the coverage report.** HTML only today. `[reporting]`
+2. **Excel/PDF export of the coverage report.** HTML only today. `[reporting]`
    (M)
-6. **Drop or automate the static tests badge.** A shields.io number in the
+3. **Drop or automate the static tests badge.** A shields.io number in the
    README goes stale silently; either remove it or update it from CI.
    `[meta]` (S)
-7. **Full P.533 skywave engine.** Replace the documented prior with the real
+4. **Full P.533 skywave engine.** Replace the documented prior with the real
    field-strength method. `[hf]` (L)
-8. **`CITATION.cff`** if you want the tool citable. `[meta]` (S)
+5. **`CITATION.cff`** if you want the tool citable. `[meta]` (S)
 
-The highest value for the least effort is likely 1, 2 and 3.
+The highest value for the least effort is likely 1, 3 and 5.

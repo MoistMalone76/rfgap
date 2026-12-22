@@ -1,8 +1,10 @@
 # Publishing on GitHub
 
-Everything in the repository is ready for the upload; this page is the
-runbook. Nothing here has been executed - the repository has not been pushed
-anywhere.
+This is the runbook that was used to publish rfgap. It is live at
+<https://github.com/MoistMalone76/rfgap>: v0.1.0 released, the
+`rfgap roadmap` project board populated and the test workflow running.
+Steps 1-5 below are done - their commands are kept for a fresh setup and
+will fail on the live repository. Use section 7 for the next release.
 
 ## 0. Before you push
 
@@ -17,7 +19,7 @@ anywhere.
 
 ## 1. Create the local repository
 
-The repository is initialized (`git init -b main`) and every file is staged, but there is **no commit yet**: no git identity is configured on this machine. Set one and commit:
+Done - the repository has its commits and a configured identity. To redo it on a new machine:
 
 ```powershell
 git config user.name  "MoistMalone76"

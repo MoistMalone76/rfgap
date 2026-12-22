@@ -13,6 +13,7 @@ import base64
 import io
 import json
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -30,7 +31,17 @@ OUT = ROOT / "docs" / "demo"
 OUT.mkdir(parents=True, exist_ok=True)
 W, H, FPS = 1280, 800, 8
 frames = []
-FONT = ImageFont.truetype(r"C:\Windows\Fonts\segoeui.ttf", 18)
+def load_font(size=18):
+    """First available font from a few common platforms, else Pillow's."""
+    for path in (r"C:\Windows\Fonts\segoeui.ttf",
+                 "/System/Library/Fonts/Helvetica.ttc",
+                 "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+        if Path(path).exists():
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
+FONT = load_font(18)
 CAPTION = {"text": ""}
 
 
@@ -164,9 +175,10 @@ finally:
 
 path = OUT / "rfgap-demo.mp4"
 FPS_OUT = 5
+debug_dir = Path(tempfile.gettempdir()) / "rfgap-demo-frames"
+debug_dir.mkdir(parents=True, exist_ok=True)
 for i in (0, 20, 40, 55, len(frames) - 1):
-    frames[i].save(Path(r"C:\Users\desmo\AppData\Local\Temp\opencode")
-                   / f"demo_frame_{i:03d}.png")
+    frames[i].save(debug_dir / f"demo_frame_{i:03d}.png")
 frames[-3].save(OUT / "poster.png")
 writer = imageio.get_writer(path, fps=FPS_OUT, codec="libx264", quality=8,
                            macro_block_size=None)
