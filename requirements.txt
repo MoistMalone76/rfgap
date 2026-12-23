@@ -6,3 +6,4 @@ pydantic>=2.14.4
 rasterio>=1.5.2
 httpx
 websockets
+openpyxl

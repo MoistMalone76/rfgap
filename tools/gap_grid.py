@@ -70,6 +70,10 @@ def parse_args():
     ap.add_argument("--report", type=Path,
                     default=ROOT / "data" / "coverage_report_kl.html",
                     help="self-contained HTML report (empty string to skip)")
+    ap.add_argument("--excel", type=Path, default=None,
+                    help="optional .xlsx export of the report")
+    ap.add_argument("--pdf", type=Path, default=None,
+                    help="optional .pdf export (needs Chrome or Edge)")
     return ap.parse_args()
 
 
@@ -166,15 +170,30 @@ def main() -> int:
     args.geojson.parent.mkdir(parents=True, exist_ok=True)
     args.geojson.write_text(json.dumps(js, indent=1), encoding="utf-8")
     print(f"saved {args.geojson} ({len(js['features'])} gap polygons)")
+    title = f"rfgap coverage - {args.band.upper()} {freq:.0f} MHz"
+    meta = {"band": f"{args.band.upper()} {freq:.0f} MHz",
+            "power": f"{args.power_w:.0f} W",
+            "antenna": args.antenna}
     if args.report and str(args.report) != ".":
         from rfgap.report import write_coverage_report
-        path = write_coverage_report(
-            res, args.report,
-            title=f"rfgap coverage - {args.band.upper()} {freq:.0f} MHz",
-            meta={"band": f"{args.band.upper()} {freq:.0f} MHz",
-                  "power": f"{args.power_w:.0f} W",
-                  "antenna": args.antenna})
+        path = write_coverage_report(res, args.report, title=title, meta=meta)
         print(f"saved {path}")
+    if args.excel:
+        from rfgap.report import write_coverage_excel
+        try:
+            path = write_coverage_excel(res, args.excel, title=title, meta=meta)
+        except RuntimeError as exc:
+            print(f"excel export failed: {exc}", file=sys.stderr)
+        else:
+            print(f"saved {path}")
+    if args.pdf:
+        from rfgap.report import write_coverage_pdf
+        try:
+            path = write_coverage_pdf(res, args.pdf, title=title, meta=meta)
+        except RuntimeError as exc:
+            print(f"pdf export failed: {exc}", file=sys.stderr)
+        else:
+            print(f"saved {path}")
     labels = ", ".join(f"{k}={v}" for k, v in STATUS_LABELS.items())
     print(f"status codes: {labels}")
     return 0

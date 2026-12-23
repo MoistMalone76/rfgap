@@ -2,15 +2,20 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
+from openpyxl import load_workbook
 
 from rfgap.coverage import CoverageResult
 from rfgap.report import (
     _gap_table,
     coverage_report_html,
     coverage_svg,
+    find_browser,
     margin_color,
+    write_coverage_excel,
+    write_coverage_pdf,
     write_coverage_report,
 )
 
@@ -103,6 +108,66 @@ class HtmlTests(unittest.TestCase):
             self.assertTrue(path.is_file())
             self.assertIn("rfgap coverage report",
                           path.read_text(encoding="utf-8"))
+
+
+class ExcelTests(unittest.TestCase):
+    def test_sheets_and_matrix(self):
+        res = make_result()
+        res.margin_db[0, 0, 0] = np.nan
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_coverage_excel(res, Path(tmp) / "r.xlsx",
+                                        title="KL test")
+            wb = load_workbook(path)
+            self.assertEqual(wb.sheetnames[0], "Summary")
+            self.assertIn("Layer 0 m", wb.sheetnames)
+            self.assertIn("Layer 1000 m", wb.sheetnames)
+            sheet = wb["Layer 0 m"]
+            self.assertTrue(str(sheet["A1"].value).startswith("Margin (dB)"))
+            self.assertEqual(sheet["A3"].value, "azimuth \\ range (km)")
+            self.assertIsNone(sheet.cell(row=4, column=2).value)  # NaN -> blank
+            self.assertEqual(sheet.cell(row=4, column=3).value, 50.0)
+
+    def test_summary_has_tables(self):
+        res = make_result()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_coverage_excel(res, Path(tmp) / "r.xlsx")
+            ws = load_workbook(path)["Summary"]
+            values = [c.value for row in ws.iter_rows()
+                      for c in row if c.value is not None]
+            self.assertIn("Altitude (m)", values)
+            self.assertIn("Sectors at 0 m", values)
+            self.assertIn("planning-grade <b>DEM</b>", values)
+
+    def test_large_grid_is_summarised_not_truncated(self):
+        res = make_result()
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch("rfgap.report.MAX_EXCEL_CELLS", 10):
+            path = write_coverage_excel(res, Path(tmp) / "r.xlsx")
+            sheet = load_workbook(path)["Layer 0 m"]
+            texts = [c.value for row in sheet.iter_rows()
+                     for c in row if isinstance(c.value, str)]
+            self.assertTrue(any("grid too large" in t for t in texts))
+
+
+class PdfErrorTests(unittest.TestCase):
+    def test_missing_browser_raises(self):
+        res = make_result()
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(RuntimeError):
+                write_coverage_pdf(res, Path(tmp) / "r.pdf",
+                                   browser=str(Path(tmp) / "missing.exe"))
+
+
+@unittest.skipUnless(find_browser(), "no Chromium browser installed")
+class PdfTests(unittest.TestCase):
+    def test_pdf_written(self):
+        res = make_result()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_coverage_pdf(res, Path(tmp) / "r.pdf",
+                                      title="KL test")
+            self.assertTrue(path.is_file())
+            self.assertGreater(path.stat().st_size, 1000)
+            self.assertEqual(path.read_bytes()[:5], b"%PDF-")
 
 
 if __name__ == "__main__":

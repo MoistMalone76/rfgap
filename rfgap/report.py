@@ -9,6 +9,9 @@ from __future__ import annotations
 import html
 import json
 import math
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 
 from .coverage import CoverageResult
@@ -128,10 +131,8 @@ def _sector_table(result: CoverageResult, altitude_index: int) -> str:
             f"<tbody>{rows}</tbody></table>")
 
 
-def coverage_report_html(result: CoverageResult, *,
-                         title: str = "rfgap coverage report",
-                         meta: dict | None = None) -> str:
-    """One self-contained HTML document for a coverage run."""
+def _report_meta(result: CoverageResult, meta: dict | None) -> dict:
+    """Default metadata shared by the HTML, Excel and PDF exports."""
     meta = dict(meta or {})
     meta.setdefault("base", f"{result.lat:.4f}, {result.lon:.4f}")
     meta.setdefault("base altitude", f"{result.tx_alt_m:.0f} m")
@@ -139,6 +140,14 @@ def coverage_report_html(result: CoverageResult, *,
     meta.setdefault("azimuths", len(result.azimuths_deg))
     meta.setdefault("ranges", f"{result.ranges_km[0]:.1f}-{result.ranges_km[-1]:.1f} km")
     meta.setdefault("altitudes", ", ".join(f"{h:.0f} m" for h in result.altitudes_m))
+    return meta
+
+
+def coverage_report_html(result: CoverageResult, *,
+                         title: str = "rfgap coverage report",
+                         meta: dict | None = None) -> str:
+    """One self-contained HTML document for a coverage run."""
+    meta = _report_meta(result, meta)
 
     meta_rows = "".join(f"<div class='kv'><span>{_esc(k)}</span>"
                         f"<b>{_esc(v)}</b></div>" for k, v in meta.items())
@@ -220,4 +229,142 @@ def write_coverage_report(result: CoverageResult, path: str | Path, *,
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(coverage_report_html(result, title=title, meta=meta),
                     encoding="utf-8")
+    return path
+
+
+# A per-layer matrix above this many cells is summarised instead of written:
+# a sheet that is silently truncated would be worse than an honest note.
+MAX_EXCEL_CELLS = 500_000
+
+
+def _cell(value):
+    """Spreadsheet value: None (blank) for not assessed / missing."""
+    if value is None:
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return str(value)
+    return None if math.isnan(number) else round(number, 2)
+
+
+def _percent_cell(fraction):
+    return _cell(None if fraction is None else 100.0 * fraction)
+
+
+def write_coverage_excel(result: CoverageResult, path: str | Path, *,
+                         title: str = "rfgap coverage report",
+                         meta: dict | None = None) -> Path:
+    """Workbook with a summary sheet and one margin matrix per layer.
+
+    Blank matrix cells mean not assessed (no DEM terrain), not a gap.
+    """
+    try:
+        from openpyxl import Workbook
+    except ImportError as exc:
+        raise RuntimeError(
+            "the Excel export needs openpyxl: python -m pip install openpyxl"
+        ) from exc
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    meta = _report_meta(result, meta)
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Summary"
+    ws.append([title])
+    ws.append([])
+    ws.append(["key", "value"])
+    for key, value in meta.items():
+        ws.append([str(key), str(value)])
+    ws.append([])
+    ws.append(["Altitude (m)", "Gap %", "Covered %", "Gap cells",
+               "Assessed cells"])
+    for row in result.gap_fraction():
+        ws.append([_cell(row["height_m"]), _percent_cell(row["gap_fraction"]),
+                   _percent_cell(row["covered_fraction"]),
+                   row["gap_cells"], row["assessed_cells"]])
+    ws.append([])
+    ws.append([f"Sectors at {result.altitudes_m[0]:.0f} m",
+               "Mean margin (dB)", "Min margin (dB)", "Gap %"])
+    for row in result.sector_summary(0):
+        ws.append([row["sector"], _cell(row["mean_margin_db"]),
+                   _cell(row["min_margin_db"]),
+                   _percent_cell(row["gap_fraction"])])
+    if result.notes:
+        ws.append([])
+        ws.append(["Notes"])
+        for note in result.notes:
+            ws.append([note])
+
+    for index, altitude in enumerate(result.altitudes_m):
+        sheet = wb.create_sheet(f"Layer {altitude:.0f} m")
+        sheet.append([f"Margin (dB) at {altitude:.0f} m - blank = not "
+                      "assessed (no DEM terrain), gap = below "
+                      f"{result.gap_threshold_db:.0f} dB"])
+        sheet.append([])
+        sheet.append(["azimuth \\ range (km)"] +
+                     [_cell(r) for r in result.ranges_km])
+        cells = len(result.azimuths_deg) * len(result.ranges_km)
+        if cells > MAX_EXCEL_CELLS:
+            sheet.append([f"grid too large for a full sheet ({cells} cells "
+                          f"> {MAX_EXCEL_CELLS}); matrix not written"])
+            continue
+        for a, azimuth in enumerate(result.azimuths_deg):
+            sheet.append([_cell(azimuth)] +
+                         [_cell(m) for m in result.margin_db[index][a]])
+    wb.save(path)
+    return path
+
+
+_BROWSER_CANDIDATES = (
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/microsoft-edge",
+)
+
+
+def find_browser():
+    """Path of a Chromium-based browser usable for the PDF export, if any."""
+    for candidate in _BROWSER_CANDIDATES:
+        if Path(candidate).is_file():
+            return candidate
+    for name in ("chrome", "chromium", "chromium-browser", "google-chrome",
+                 "msedge", "microsoft-edge"):
+        found = shutil.which(name)
+        if found:
+            return found
+    return None
+
+
+def write_coverage_pdf(result: CoverageResult, path: str | Path, *,
+                       title: str = "rfgap coverage report",
+                       meta: dict | None = None,
+                       browser: str | None = None) -> Path:
+    """Print the HTML report to PDF with a headless Chromium browser."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    exe = browser or find_browser()
+    if not exe or not Path(exe).is_file():
+        raise RuntimeError(
+            "no Chromium browser (Chrome or Edge) found for the PDF export")
+    with tempfile.TemporaryDirectory() as tmp:
+        html_path = Path(tmp) / "report.html"
+        html_path.write_text(
+            coverage_report_html(result, title=title, meta=meta),
+            encoding="utf-8")
+        proc = subprocess.run(
+            [exe, "--headless", "--disable-gpu", "--no-pdf-header-footer",
+             f"--print-to-pdf={path.resolve()}", html_path.as_uri()],
+            capture_output=True, text=True, timeout=120)
+    if not path.is_file() or path.stat().st_size == 0:
+        detail = (proc.stderr or proc.stdout or "").strip()[:300]
+        raise RuntimeError(f"the browser did not write a PDF: {detail}")
     return path

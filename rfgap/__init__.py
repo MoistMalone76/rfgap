@@ -45,7 +45,9 @@ from .gaps import (  # noqa: F401
     gap_polygons,
     gaps_to_geojson,
 )
-from .report import coverage_report_html, write_coverage_report  # noqa: F401
+from .report import (coverage_report_html, find_browser,  # noqa: F401
+                     write_coverage_excel, write_coverage_pdf,
+                     write_coverage_report)
 from .calibration import (  # noqa: F401
     Calibration,
     fit_offset,

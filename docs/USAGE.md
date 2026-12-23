@@ -90,8 +90,10 @@ All tools print a summary and take `--help`.
 
 ```powershell
 # coverage grid: prints gap fractions and sectors, writes npz/geojson/report
+# (--excel and --pdf also export the report; the PDF needs Chrome or Edge)
 python tools\gap_grid.py --lat 3.139 --lon 101.687 --band vhf `
-    --buildings data\osm_buildings_kl.npz --max-range-km 15 --clutter-p 50
+    --buildings data\osm_buildings_kl.npz --max-range-km 15 --clutter-p 50 `
+    --excel out\coverage.xlsx --pdf out\coverage.pdf
 
 # one path: ASCII sketch, edges, budget, optional CSV
 python tools\profile.py --bearing 90 --range-km 8 --frequency-mhz 7 `
