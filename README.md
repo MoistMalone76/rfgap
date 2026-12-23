@@ -57,6 +57,8 @@ python -m uvicorn rfgap.api.server:app --host 127.0.0.1 --port 8078
 ```
 
 Open http://127.0.0.1:8078/ and stop the server with Ctrl+C in the terminal.
+To share it on a network, set `RFGAP_API_TOKEN` first - the API then requires
+a Bearer token (see [docs/INSTALL.md](docs/INSTALL.md)).
 
 Copernicus DEM tiles are required for real coverage runs (the engine reads
 1-degree GeoTIFFs from `RFGAP_DEM_DIR`, a sibling adsim cache, or `data/dem`).

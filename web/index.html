@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>rfgap - RF Coverage and Terrain Gap Lab</title>
 <link rel="stylesheet" href="vendor/maplibre-gl.css" />
-<link rel="stylesheet" href="style.css?v=20261219k" />
+<link rel="stylesheet" href="style.css?v=20261223a" />
 </head>
 <body>
 <div id="map" aria-label="Coverage map"></div>
@@ -32,6 +32,13 @@
     <span id="status" class="status" role="status" aria-live="polite">click the map to place the antenna base</span>
   </div>
 </header>
+
+<div id="tokenBar" class="token-bar" hidden>
+  <label for="tokenInput">API token</label>
+  <input id="tokenInput" type="password" autocomplete="off" placeholder="shared token" />
+  <button id="tokenSave" type="button">Save</button>
+  <button id="tokenForget" type="button" class="link">forget</button>
+</div>
 
 <aside id="panel">
   <section class="block">
@@ -196,6 +203,6 @@
 </div>
 
 <script src="vendor/maplibre-gl.js"></script>
-<script src="app.js?v=20261219k"></script>
+<script src="app.js?v=20261223a"></script>
 </body>
 </html>

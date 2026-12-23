@@ -14,15 +14,17 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import queue
+import secrets
 import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
 import numpy as np
-from fastapi import FastAPI, HTTPException, Response
-from fastapi.responses import StreamingResponse
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -78,6 +80,27 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="rfgap RF coverage and gap analysis API", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def require_api_token(request: Request, call_next):
+    """Optional shared-secret token for /api/* (set RFGAP_API_TOKEN).
+
+    The UI itself stays open so the token prompt can render, and
+    /api/health stays open for uptime checks.
+    """
+    expected = os.environ.get("RFGAP_API_TOKEN", "").strip()
+    path = request.url.path
+    if expected and path.startswith("/api/") and path != "/api/health":
+        auth = request.headers.get("authorization", "")
+        supplied = auth[7:] if auth.lower().startswith("bearer ") else ""
+        if not secrets.compare_digest(supplied, expected):
+            return JSONResponse(
+                {"detail": "missing or invalid API token"},
+                status_code=401,
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+    return await call_next(request)
 
 _ground: Ground | None = None
 _ground_lock = threading.Lock()

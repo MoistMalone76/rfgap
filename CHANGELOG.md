@@ -13,6 +13,9 @@ All notable changes to this project are documented here. The format follows
 - `tools/fetch_dem.py`: downloads Copernicus DEM tiles for a location and
   radius from the public AWS bucket (cache-aware, dry-run).
 - `CITATION.cff`: how to cite the tool.
+- Optional shared-secret API token (`RFGAP_API_TOKEN`): when set, `/api/*`
+  requires `Authorization: Bearer <token>`; the UI asks for it once and
+  `/api/health` stays open.
 
 ### Changed
 

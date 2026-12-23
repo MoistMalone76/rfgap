@@ -66,9 +66,57 @@ function wasAborted(e) {
   return !!e && e.name === "AbortError";
 }
 
+const TOKEN_KEY = "rfgap_api_token";
+
+function apiToken() {
+  return localStorage.getItem(TOKEN_KEY) || "";
+}
+
+/* The API may be behind an optional shared token (RFGAP_API_TOKEN on the
+ * server). Attach it when we have one; a 401 brings up the token bar. */
+function authHeaders(extra = {}) {
+  const token = apiToken();
+  return token ? { ...extra, Authorization: `Bearer ${token}` } : extra;
+}
+
+function isApiUrl(url) {
+  try {
+    const u = new URL(url, location.href);
+    return u.origin === location.origin && u.pathname.startsWith("/api/");
+  } catch {
+    return false;
+  }
+}
+
+function noteAuthFailure(res) {
+  if (res.status === 401 && $("tokenBar")) $("tokenBar").hidden = false;
+}
+
+function initTokenBar() {
+  const save = $("tokenSave");
+  if (!save) return;
+  save.addEventListener("click", () => {
+    const value = $("tokenInput").value.trim();
+    if (!value) return;
+    localStorage.setItem(TOKEN_KEY, value);
+    $("tokenInput").value = "";
+    $("tokenBar").hidden = true;
+    setStatus("token saved - retry the action");
+  });
+  $("tokenForget").addEventListener("click", () => {
+    localStorage.removeItem(TOKEN_KEY);
+    setStatus("API token forgotten");
+  });
+}
+
+initTokenBar();
+
 async function getJSON(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  const res = await fetch(url, { headers: authHeaders() });
+  if (!res.ok) {
+    noteAuthFailure(res);
+    throw new Error(`${res.status} ${res.statusText}`);
+  }
   return res.json();
 }
 
@@ -153,11 +201,14 @@ async function errorFromResponse(res) {
 async function postJSON(url, body, signal) {
   const res = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify(body),
     signal,
   });
-  if (!res.ok) throw await errorFromResponse(res);
+  if (!res.ok) {
+    noteAuthFailure(res);
+    throw await errorFromResponse(res);
+  }
   return res.json();
 }
 
@@ -166,11 +217,14 @@ async function postJSON(url, body, signal) {
 async function postCoverageStream(body, signal, onProgress) {
   const res = await fetch("/api/coverage/stream", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify(body),
     signal,
   });
-  if (!res.ok) throw await errorFromResponse(res);
+  if (!res.ok) {
+    noteAuthFailure(res);
+    throw await errorFromResponse(res);
+  }
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buf = "";
@@ -337,6 +391,10 @@ async function initMap() {
     bearing: mapOnline ? -14 : 0,
     maxPitch: 78,
     antialias: true,
+    // same-origin API requests (DEM tiles) carry the token; external
+    // style/basemap requests never do
+    transformRequest: (url) =>
+      isApiUrl(url) ? { url, headers: authHeaders() } : { url },
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }),
                  "top-right");
@@ -407,7 +465,7 @@ let buildingsLoaded = false;
 async function addBuildings() {
   if (buildingsLoaded) return;
   try {
-    const res = await fetch("/api/buildings");
+    const res = await fetch("/api/buildings", { headers: authHeaders() });
     if (!res.ok) return;
     const fc = await res.json();
     buildingsLoaded = true;

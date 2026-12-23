@@ -1,5 +1,6 @@
 """Tests for the rfgap FastAPI service."""
 import json
+import os
 import unittest
 from unittest import mock
 
@@ -448,6 +449,30 @@ class ApiTests(unittest.TestCase):
         body = {**LINK, "antenna": "panel", "lat1": 3.151, "lon1": 101.700}
         r = self.client.post("/api/profile", json=body)
         self.assertEqual(r.status_code, 200)  # server computes azimuth/elevation
+
+
+class ApiTokenTest(unittest.TestCase):
+    """Optional shared token: RFGAP_API_TOKEN protects /api/* except health."""
+
+    def setUp(self):
+        self.client = TestClient(app)
+
+    def test_open_when_no_token_is_configured(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("RFGAP_API_TOKEN", None)
+            self.assertEqual(self.client.get("/api/health").status_code, 200)
+            self.assertEqual(self.client.get("/api/config").status_code, 200)
+
+    def test_api_requires_the_token_when_configured(self):
+        with mock.patch.dict(os.environ, {"RFGAP_API_TOKEN": "s3cret"}):
+            self.assertEqual(self.client.get("/api/config").status_code, 401)
+            wrong = {"Authorization": "Bearer nope"}
+            self.assertEqual(self.client.get("/api/config", headers=wrong).status_code, 401)
+            right = {"Authorization": "Bearer s3cret"}
+            self.assertEqual(self.client.get("/api/config", headers=right).status_code, 200)
+            # health and the UI itself stay open
+            self.assertEqual(self.client.get("/api/health").status_code, 200)
+            self.assertEqual(self.client.get("/").status_code, 200)
 
 
 if __name__ == "__main__":

@@ -137,6 +137,16 @@ h3 { font-family: var(--serif); font-size: 13px; font-weight: 600; margin: 10px 
 }
 .na-swatch { background: rgba(143,163,191,.28); height: 8px; border-radius: 2px; }
 
+/* API token bar: shown only when the server asks for a token (401). */
+.token-bar {
+  display: flex; gap: 8px; align-items: center;
+  padding: 6px 12px; background: #1a2233;
+  border-bottom: 1px solid #33415a; font-size: 12px;
+}
+.token-bar[hidden] { display: none; }
+.token-bar label { color: var(--muted); }
+.token-bar input { flex: 0 0 220px; }
+
 .modes { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
 .switch { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; cursor: pointer; }
 .switch input { accent-color: var(--cyan); }

@@ -136,6 +136,21 @@ python -m unittest discover -s tests -v
   Set `RFGAP_CHROME` to a browser executable if it is not in a standard place.
 - The full suite takes about two minutes on a desktop machine.
 
+## Sharing the app on a network (optional token)
+
+By default the server has no authentication and should only listen on
+127.0.0.1. Before hosting it for someone else, set a shared token:
+
+```powershell
+$env:RFGAP_API_TOKEN = "a long random value"      # the same in every terminal
+python -m uvicorn rfgap.api.server:app --host 0.0.0.0 --port 8078
+```
+
+Every `/api/*` request then needs `Authorization: Bearer <token>`; the UI
+asks for the token once and remembers it in the browser, and `/api/health`
+stays open for uptime checks. This is a shared secret, not user accounts -
+put it behind HTTPS (a reverse proxy) on an untrusted network.
+
 ## Troubleshooting
 
 | Symptom | Fix |
